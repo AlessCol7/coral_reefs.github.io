@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coral Reef Academy 🧜‍♀️</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=Nunito:wght@400;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#021014;
+  --void2:#031820;
+  --card:#06222b;
+  --card2:#041a22;
+  --teal:#2dd4bf;
+  --aqua:#22d3ee;
+  --deep:#0e7490;
+  --seafoam:#5eead4;
+  --coral:#fb7185;
+  --coral2:#f97316;
+  --gold:#fbbf24;
+  --lime:#a3e635;
+  --pearl:#e0fdf6;
+  --muted:#4a8a92;
+  --text:#dcfdf7;
+  --border:rgba(45,212,191,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Nunito',sans-serif;background:var(--void);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 65% 45% at 18% 8%, rgba(45,212,191,.16) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 85% 88%, rgba(34,211,238,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 25% at 50% 50%, rgba(14,116,144,.08) 0%, transparent 50%);
+  pointer-events:none;z-index:0;
+  animation:meshPulse 8s ease-in-out infinite;
+}
+@keyframes meshPulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+.bubble{position:fixed;border-radius:50%;border:1px solid rgba(94,234,212,.3);background:rgba(94,234,212,.04);pointer-events:none;z-index:0;animation:bubbleUp linear infinite;}
+@keyframes bubbleUp{0%{transform:translateY(0) translateX(0);opacity:0;}10%{opacity:.5;}90%{opacity:.3;}100%{transform:translateY(-110vh) translateX(20px);opacity:0;}}
+
+.container{max-width:880px;margin:0 auto;padding:20px;position:relative;z-index:1;}
+
+/* ── HUD ── */
+.hud{
+  position:sticky;top:0;z-index:100;
+  background:rgba(2,16,20,.97);
+  border-bottom:2px solid var(--teal);
+  padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  backdrop-filter:blur(16px);
+  box-shadow:0 4px 30px rgba(45,212,191,.25);
+}
+.hud-logo{
+  font-family:'Syne',sans-serif;font-size:15px;font-weight:900;letter-spacing:2px;
+  background:linear-gradient(90deg,var(--pearl),var(--teal));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  flex:1;
+}
+.hud-pill{display:flex;align-items:center;gap:5px;background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:800;}
+.val{color:var(--gold);font-family:'DM Mono',monospace;}
+.lives-val{color:var(--coral);font-size:13px;}
+.xp-bar-wrap{width:100%;height:5px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden;}
+.xp-bar{height:100%;background:linear-gradient(90deg,var(--deep),var(--teal),var(--seafoam));border-radius:10px;transition:width .5s cubic-bezier(.4,2,.6,1);box-shadow:0 0 10px var(--teal);}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:52px 20px 32px;animation:fadeUp .9s ease both;}
+.ep-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:4px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.band-name{
+  font-family:'Syne',sans-serif;font-weight:900;
+  font-size:clamp(30px,7vw,62px);letter-spacing:2px;line-height:1.1;
+  background:linear-gradient(135deg,#ffffff 0%,var(--pearl) 30%,var(--teal) 70%,var(--aqua) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 30px rgba(45,212,191,.45));
+}
+.band-sub{font-family:'Syne',sans-serif;font-size:13px;letter-spacing:5px;color:var(--muted);margin-top:6px;text-transform:uppercase;}
+
+.intro-box{
+  background:linear-gradient(135deg,rgba(6,34,43,.95),rgba(4,26,34,.95));
+  border:1px solid rgba(45,212,191,.22);
+  border-radius:20px;padding:24px 28px;margin-top:24px;
+  text-align:left;font-size:15px;line-height:1.8;
+  box-shadow:0 8px 40px rgba(45,212,191,.1);
+}
+
+.sea-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin:20px 0;font-size:34px;}
+.sea-row span{animation:float 3s ease-in-out infinite;display:inline-block;}
+.sea-row span:nth-child(2){animation-delay:.3s;}
+.sea-row span:nth-child(3){animation-delay:.6s;}
+.sea-row span:nth-child(4){animation-delay:.9s;}
+.sea-row span:nth-child(5){animation-delay:1.2s;}
+
+/* ── PROGRESS MAP ── */
+.progress-map{display:flex;align-items:center;justify-content:center;gap:0;margin:28px 0;flex-wrap:wrap;}
+.prog-node{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.prog-circle{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(45,212,191,.2);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);transition:all .4s;}
+.prog-circle.done{background:rgba(45,212,191,.15);border-color:var(--teal);color:var(--teal);}
+.prog-circle.current{background:linear-gradient(135deg,var(--deep),var(--teal));border-color:var(--teal);color:#012;animation:tealPulse 1.3s ease-in-out infinite;}
+.prog-label{font-size:9px;color:var(--muted);font-weight:800;text-align:center;max-width:62px;letter-spacing:.5px;text-transform:uppercase;}
+.prog-line{width:24px;height:2px;background:rgba(45,212,191,.1);margin-top:-22px;transition:background .4s;}
+.prog-line.done{background:var(--teal);}
+
+/* ── LEVEL BADGE ── */
+.level-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(45,212,191,.06);border:1px solid;border-radius:30px;padding:7px 20px;font-size:11px;font-weight:900;margin:28px 0 10px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Syne',sans-serif;}
+.b1{border-color:rgba(45,212,191,.4);color:var(--teal);}
+.b2{border-color:rgba(34,211,238,.4);color:var(--aqua);}
+.b3{border-color:rgba(163,230,53,.4);color:var(--lime);}
+.b4{border-color:rgba(251,191,36,.4);color:var(--gold);}
+.b5{border-color:rgba(251,113,133,.4);color:var(--coral);}
+
+/* ── CARD ── */
+.card{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid var(--border);border-radius:18px;padding:24px;margin:14px 0;animation:fadeUp .4s ease;box-shadow:0 6px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.03);}
+.card h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:10px;color:var(--seafoam);}
+.card p{line-height:1.8;font-size:15px;}
+
+/* ── CODE BLOCK ── */
+.code-block{background:#020c10;border:1px solid rgba(45,212,191,.15);border-left:3px solid var(--teal);border-radius:12px;padding:16px 20px;font-family:'DM Mono',monospace;font-size:14px;line-height:1.95;margin:14px 0;overflow-x:auto;}
+.kw{color:#5eead4;}
+.fn{color:#67e8f9;}
+.fn2{color:var(--lime);}
+.str{color:var(--gold);}
+.num{color:#a78bfa;}
+.cm{color:#2d5a5f;font-style:italic;}
+.var{color:#86efac;}
+.op{color:var(--coral);}
+.out{color:#86efac;}
+.cls{color:var(--aqua);font-weight:700;}
+.self{color:var(--coral2);font-style:italic;}
+.ret{color:var(--gold);font-weight:600;}
+
+.code-label{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-family:'DM Mono',monospace;}
+
+/* ── BLANK INPUT (FILL THE BLANK) ── */
+.blank-input{
+  display:inline-block;background:rgba(45,212,191,.12);border:1.5px solid rgba(45,212,191,.4);
+  border-radius:6px;padding:1px 8px;font-family:'DM Mono',monospace;font-size:14px;color:var(--gold);
+  outline:none;min-width:70px;width:auto;vertical-align:middle;transition:border-color .2s;caret-color:var(--gold);
+}
+.blank-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.15);}
+.blank-input.correct{border-color:var(--lime);background:rgba(163,230,53,.1);color:var(--lime);}
+.blank-input.wrong{border-color:var(--coral);background:rgba(251,113,133,.1);color:var(--coral);animation:shake .3s ease;}
+
+/* ── ATTENTION BANNER ── */
+.attention{background:linear-gradient(135deg,rgba(45,212,191,.08),rgba(34,211,238,.08));border:2px solid rgba(45,212,191,.3);border-radius:14px;padding:16px 20px;margin:14px 0;font-size:15px;font-weight:800;line-height:1.7;position:relative;}
+.attention::before{content:'👀 READ THIS';position:absolute;top:-11px;left:16px;background:var(--void);padding:0 10px;font-size:10px;letter-spacing:2px;color:var(--teal);font-family:'Syne',sans-serif;font-weight:900;}
+
+/* ── CALLOUT ── */
+.callout{border-radius:12px;padding:13px 18px;margin:12px 0;font-size:14px;line-height:1.7;}
+.callout.info{background:rgba(34,211,238,.07);border-left:3px solid var(--aqua);}
+.callout.tip{background:rgba(163,230,53,.07);border-left:3px solid var(--lime);color:#d4f08a;}
+.callout.warn{background:rgba(251,191,36,.07);border-left:3px solid var(--gold);color:#fde68a;}
+.callout.coral{background:rgba(251,113,133,.07);border-left:3px solid var(--coral);color:#fda4af;}
+
+/* ── MISSION (fill-the-blank style) ── */
+.mission{border:1.5px dashed rgba(163,230,53,.35);border-radius:18px;padding:22px;margin:14px 0;background:rgba(163,230,53,.02);position:relative;}
+.mission::before{content:'⚡ MISSION';position:absolute;top:-11px;left:18px;background:var(--void);padding:0 10px;font-size:10px;font-weight:900;letter-spacing:2px;color:var(--lime);text-shadow:0 0 10px rgba(163,230,53,.5);font-family:'Syne',sans-serif;}
+.mission p{font-size:15px;line-height:1.8;}
+
+/* ── QUIZ ── */
+.quiz-box{border:1px solid rgba(45,212,191,.3);border-radius:18px;padding:22px;margin:14px 0;background:rgba(45,212,191,.04);position:relative;}
+.quiz-box::before{content:'🧜‍♀️ QUIZ DROP';position:absolute;top:-11px;left:18px;background:var(--void);padding:0 10px;font-size:10px;font-weight:900;letter-spacing:2px;color:var(--teal);font-family:'Syne',sans-serif;}
+.quiz-question{font-size:15px;font-weight:800;margin-bottom:16px;line-height:1.6;}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.quiz-options{grid-template-columns:1fr;}}
+.quiz-option{background:rgba(255,255,255,.03);border:1.5px solid rgba(45,212,191,.12);border-radius:12px;padding:12px 16px;cursor:pointer;font-size:14px;font-weight:700;transition:all .15s;text-align:left;font-family:'Nunito',sans-serif;color:var(--text);}
+.quiz-option:hover:not(:disabled){border-color:var(--teal);background:rgba(45,212,191,.1);transform:translateY(-1px);}
+.quiz-option.correct{border-color:var(--lime);background:rgba(163,230,53,.1);color:var(--lime);}
+.quiz-option.wrong{border-color:var(--coral);background:rgba(251,113,133,.1);color:var(--coral);}
+.quiz-option:disabled{cursor:default;}
+.quiz-feedback{margin-top:14px;font-size:14px;font-weight:800;display:none;line-height:1.6;}
+.quiz-feedback.show{display:block;animation:popIn .3s ease;}
+.quiz-feedback.ok{color:var(--lime);}
+.quiz-feedback.fail{color:var(--coral);}
+.xp-burst{display:inline-block;background:linear-gradient(90deg,var(--deep),var(--teal));color:#012;font-weight:800;font-size:11px;border-radius:20px;padding:2px 10px;margin-left:8px;font-family:'DM Mono',monospace;animation:popIn .3s ease;}
+
+/* ── MINI CHALLENGE ── */
+.mini-challenge{border:1.5px solid rgba(34,211,238,.3);border-radius:14px;padding:18px 20px;margin:14px 0;background:rgba(34,211,238,.04);position:relative;}
+.mini-challenge::before{content:'⚡ QUICK FIRE';position:absolute;top:-11px;left:18px;background:var(--void);padding:0 10px;font-size:10px;font-weight:900;letter-spacing:2px;color:var(--aqua);font-family:'Syne',sans-serif;}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:12px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;text-transform:uppercase;letter-spacing:.8px;}
+.btn-teal{background:linear-gradient(135deg,var(--deep),var(--teal));color:#012;}
+.btn-teal:hover{box-shadow:0 0 24px rgba(45,212,191,.5);transform:translateY(-1px);}
+.btn-lime{background:linear-gradient(135deg,#4d7c0f,var(--lime));color:#000;}
+.btn-lime:hover{box-shadow:0 0 20px rgba(163,230,53,.4);transform:translateY(-1px);}
+.btn-gold{background:linear-gradient(135deg,#92400e,var(--gold));color:#000;}
+.btn-gold:hover{box-shadow:0 0 20px rgba(251,191,36,.4);transform:translateY(-1px);}
+.btn-ghost{background:rgba(255,255,255,.05);color:var(--muted);border:1px solid rgba(255,255,255,.1);}
+.btn-ghost:hover{background:rgba(45,212,191,.1);color:var(--teal);}
+.btn:active{transform:scale(.97) translateY(0);}
+.btn:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none;}
+.nav-btns{display:flex;gap:12px;margin:24px 0;flex-wrap:wrap;}
+
+/* ── SECTION ── */
+.section{display:none;animation:fadeUp .4s ease;}
+.section.active{display:block;}
+.section-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;margin-bottom:6px;line-height:1.3;color:var(--seafoam);letter-spacing:1px;}
+.section-subtitle{font-size:14px;color:var(--muted);margin-bottom:20px;line-height:1.6;}
+
+/* ── BRAIN BREAK ── */
+.brain-break-wrap{background:linear-gradient(135deg,rgba(45,212,191,.07),rgba(34,211,238,.07));border:2px solid rgba(45,212,191,.25);border-radius:24px;padding:32px 24px;margin:20px 0;text-align:center;position:relative;overflow:hidden;}
+.brain-break-wrap::before{content:'🧠 BRAIN BREAK TIME!';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--void);padding:0 16px;font-size:12px;font-weight:900;letter-spacing:3px;color:var(--teal);font-family:'Syne',sans-serif;white-space:nowrap;}
+.bb-title{font-family:'Syne',sans-serif;font-size:22px;font-weight:900;color:#fff;margin-bottom:8px;letter-spacing:2px;}
+.bb-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+
+.bb-stats{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:16px 0;}
+.bb-stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 20px;text-align:center;}
+.bb-stat-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:900;color:var(--gold);}
+.bb-stat-label{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+#bb-message{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--teal);margin-top:10px;min-height:24px;}
+
+/* ── CATCH GAME (Pearl Dive) ── */
+.catch-game{position:relative;width:100%;max-width:480px;height:340px;margin:16px auto;background:linear-gradient(180deg,rgba(45,212,191,.04),rgba(2,16,20,.7));border:1.5px solid rgba(45,212,191,.25);border-radius:18px;overflow:hidden;}
+.catch-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(2,16,20,.7);backdrop-filter:blur(3px);z-index:20;}
+.catch-falling{position:absolute;top:-50px;font-size:30px;cursor:pointer;transition:transform .1s;user-select:none;}
+.catch-falling:hover{transform:scale(1.18);}
+.catch-floor{position:absolute;bottom:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--deep),var(--teal),var(--seafoam));opacity:.6;}
+.catch-pop{position:absolute;font-family:'Syne',sans-serif;font-weight:900;font-size:18px;pointer-events:none;animation:catchPop .6s ease forwards;z-index:10;}
+@keyframes catchPop{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-30px) scale(1.3);}}
+.catch-go{color:var(--lime);}
+.catch-bad{color:var(--coral);}
+
+/* ── BOSS ── */
+.boss-wrap{border:2px solid var(--teal);border-radius:20px;padding:28px;margin:20px 0;text-align:center;background:rgba(45,212,191,.05);position:relative;}
+.boss-wrap::before{content:'🏆 GRAND FINALE';position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--void);padding:0 14px;font-size:11px;font-weight:900;letter-spacing:3px;color:var(--gold);white-space:nowrap;font-family:'Syne',sans-serif;}
+
+/* ── CONGRATS ── */
+.congrats-banner{border:1px solid var(--gold);border-radius:20px;padding:28px;text-align:center;margin:20px 0;display:none;background:linear-gradient(135deg,rgba(251,191,36,.07),rgba(45,212,191,.07));}
+.congrats-banner.show{display:block;animation:popIn .5s ease;}
+
+/* ── SIM ── */
+.sim-input{background:rgba(45,212,191,.06);border:1px solid rgba(45,212,191,.25);border-radius:10px;padding:10px 16px;font-family:'DM Mono',monospace;font-size:14px;color:var(--gold);width:100%;outline:none;transition:border-color .2s;margin-top:8px;}
+.sim-input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.12);}
+.sim-input::placeholder{color:var(--muted);}
+.sim-output{font-family:'DM Mono',monospace;font-size:13px;line-height:2;padding:14px 16px;background:#020c10;border-radius:10px;margin:10px 0;min-height:44px;color:#86efac;white-space:pre-wrap;border-left:3px solid var(--teal);}
+
+/* ── SCORE ── */
+.score-card{background:linear-gradient(135deg,var(--card),var(--card2));border:1px solid rgba(251,191,36,.2);border-radius:20px;padding:30px;text-align:center;margin-top:30px;}
+
+/* ── XP POPUP ── */
+.xp-popup{position:fixed;top:80px;right:20px;font-family:'Syne',sans-serif;font-size:20px;font-weight:900;letter-spacing:2px;color:var(--gold);text-shadow:0 0 12px rgba(251,191,36,.6);pointer-events:none;animation:xpFlash 1.2s ease forwards;z-index:200;}
+
+/* ── TICKER ── */
+.ticker{overflow:hidden;background:rgba(45,212,191,.07);border-top:1px solid rgba(45,212,191,.12);border-bottom:1px solid rgba(45,212,191,.12);padding:10px 0;margin:20px 0;}
+.ticker-inner{display:flex;gap:60px;animation:tickerMove 22s linear infinite;white-space:nowrap;}
+.ticker-item{font-family:'Syne',sans-serif;font-size:11px;letter-spacing:3px;color:var(--teal);opacity:.7;}
+@keyframes tickerMove{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* ── ANATOMY DIAGRAM ── */
+.anatomy{background:linear-gradient(135deg,rgba(45,212,191,.06),rgba(2,16,20,.4));border:1.5px solid rgba(45,212,191,.25);border-radius:16px;padding:18px;margin:14px 0;}
+.anatomy-row{display:flex;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid rgba(45,212,191,.08);}
+.anatomy-row:last-child{border-bottom:none;}
+.anatomy-tag{flex:0 0 110px;font-family:'Syne',sans-serif;font-size:12px;font-weight:800;letter-spacing:.5px;}
+.anatomy-desc{flex:1;font-size:13px;color:var(--muted);line-height:1.6;}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{transform:scale(.75);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes tealPulse{0%,100%{box-shadow:0 0 10px rgba(45,212,191,.3)}50%{box-shadow:0 0 24px rgba(45,212,191,.7)}}
+@keyframes xpFlash{0%{opacity:0;transform:translateY(-8px) scale(.8)}50%{opacity:1;transform:translateY(-28px) scale(1.05)}100%{opacity:0;transform:translateY(-48px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.float-anim{animation:float 2.8s ease-in-out infinite;}
+code{font-family:'DM Mono',monospace;background:rgba(45,212,191,.1);border-radius:5px;padding:1px 7px;font-size:.88em;color:var(--seafoam);}
+</style>
+</head>
+<body>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="hud-logo">🧜‍♀️ CORAL REEF ACADEMY</div>
+  <div class="hud-pill">⚡ XP: <span class="val" id="xp-display">0</span></div>
+  <div class="hud-pill">❤️ <span class="lives-val" id="lives-display">♥♥♥</span></div>
+  <div class="hud-pill">LVL <span class="val" id="level-display">1</span></div>
+  <div style="width:100%"><div class="xp-bar-wrap"><div class="xp-bar" id="xp-bar" style="width:0%"></div></div></div>
+</div>
+
+<div class="container">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="ep-tag">Python Quest · Episode 10</div>
+  <div class="band-name float-anim">CORAL REEF ACADEMY</div>
+  <div class="band-sub">Classes &amp; Objects · Deep Sea Edition</div>
+
+  <div class="sea-row">
+    <span>🧜‍♀️</span><span>🐚</span><span>🐠</span><span>🪸</span><span>🐬</span>
+  </div>
+
+  <div class="intro-box">
+    <strong style="color:var(--teal);">🌊 A MESSAGE FROM THE DEEP...</strong><br><br>
+    Welcome to Coral Reef Academy! 🧜‍♀️ Every creature in the ocean shares a BLUEPRINT — fish have fins, mermaids have tails, dolphins click and swim. In Python, that blueprint is called a <strong style="color:var(--teal);">Class</strong>!<br><br>
+    A class is a TEMPLATE for creating <strong style="color:var(--aqua);">objects</strong> — actual creatures built FROM that blueprint. Each creature gets its own <strong style="color:var(--seafoam);">attributes</strong> (name, color, speed) and can perform <strong style="color:var(--gold);">methods</strong> (swim, glow, sing)!<br><br>
+    This is your FINAL TEST on classes — covering <code>class</code>, <code>__init__</code>, attributes, methods, and <code>return</code>. Dive in! 🌊
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">CLASS &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">__init__ &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">ATTRIBUTES &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">METHODS &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">SELF &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">RETURN &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">OBJECTS &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">CLASS &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">__init__ &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">ATTRIBUTES &nbsp;✦&nbsp;</span>
+    <span class="ticker-item">METHODS &nbsp;✦&nbsp;</span>
+  </div>
+</div>
+
+<!-- PROGRESS MAP -->
+<div class="progress-map">
+  <div class="prog-node"><div class="prog-circle current" id="node-1">1</div><div class="prog-label">Classes &amp; Objects</div></div>
+  <div class="prog-line" id="line-1"></div>
+  <div class="prog-node"><div class="prog-circle" id="node-2">2</div><div class="prog-label">Attributes</div></div>
+  <div class="prog-line" id="line-2"></div>
+  <div class="prog-node"><div class="prog-circle" id="node-3">🧠</div><div class="prog-label">Brain Break</div></div>
+  <div class="prog-line" id="line-3"></div>
+  <div class="prog-node"><div class="prog-circle" id="node-4">3</div><div class="prog-label">Methods</div></div>
+  <div class="prog-line" id="line-4"></div>
+  <div class="prog-node"><div class="prog-circle" id="node-5">4</div><div class="prog-label">Return</div></div>
+  <div class="prog-line" id="line-5"></div>
+  <div class="prog-node"><div class="prog-circle" id="node-6">🏆</div><div class="prog-label">Final Test</div></div>
+</div>
+
+
+<!-- ═══════════════ SECTION 1: CLASSES & OBJECTS ═══════════════ -->
+<div class="section active" id="sec-1">
+
+  <div class="level-badge b1">🌊 Stage 1 — The Blueprint</div>
+  <div class="section-title">Classes &amp; Objects — The Ocean Blueprint</div>
+  <div class="section-subtitle">A class is a BLUEPRINT for creating things. An object is one ACTUAL thing built from that blueprint. Like "Fish" being the blueprint, and YOUR specific goldfish being the object!</div>
+
+  <div class="attention">
+    🎯 <strong>Before you scroll:</strong> Why use classes? Because the ocean has THOUSANDS of fish — and they all share the same basic structure (name, color, speed) but with different values. A class lets you build that structure ONCE and reuse it for every creature!
+  </div>
+
+  <div class="card">
+    <h2>🌊 The Class Blueprint</h2>
+    <p>Here's the simplest possible class — a blueprint for a Sea Creature:</p>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">SeaCreature</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">pass</span>  <span class="cm"># empty for now — just the blueprint shape</span><br><br>
+      <span class="cm"># Now CREATE an object FROM the blueprint:</span><br>
+      <span class="var">nemo</span> = <span class="cls">SeaCreature</span>()<br>
+      <span class="fn">print</span>(<span class="var">nemo</span>)  <span class="cm"># &lt;__main__.SeaCreature object at 0x...&gt;</span>
+    </div>
+    <div class="callout info">💡 <code>class SeaCreature:</code> — class names use CapitalCase by convention (capital first letter, no underscores). This is different from variables which use lowercase_with_underscores!</div>
+  </div>
+
+  <div class="anatomy">
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--teal);">class</div><div class="anatomy-desc">The keyword that starts a blueprint definition</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--aqua);">SeaCreature</div><div class="anatomy-desc">The NAME of the blueprint — CapitalCase by convention</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--seafoam);">object</div><div class="anatomy-desc">One actual "thing" built FROM the class — also called an "instance"</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--gold);">nemo = SeaCreature()</div><div class="anatomy-desc">Creating an object — note the () just like calling a function!</div></div>
+  </div>
+
+  <!-- QUIZ 1 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 1 — What keyword creates a class in Python?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q1',this,false)">A) object</button>
+      <button class="quiz-option" onclick="checkQuiz('q1',this,true)">B) class</button>
+      <button class="quiz-option" onclick="checkQuiz('q1',this,false)">C) blueprint</button>
+      <button class="quiz-option" onclick="checkQuiz('q1',this,false)">D) new</button>
+    </div>
+    <div class="quiz-feedback" id="q1-feedback"></div>
+  </div>
+
+  <!-- QUIZ 2 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 2 — What is the relationship between a class and an object?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q2',this,false)">A) They are the exact same thing</button>
+      <button class="quiz-option" onclick="checkQuiz('q2',this,true)">B) A class is the blueprint; an object is a thing built from it</button>
+      <button class="quiz-option" onclick="checkQuiz('q2',this,false)">C) An object can only be created once per class</button>
+      <button class="quiz-option" onclick="checkQuiz('q2',this,false)">D) A class is created from an object</button>
+    </div>
+    <div class="quiz-feedback" id="q2-feedback"></div>
+  </div>
+
+  <!-- MINI CHALLENGE 1 -->
+  <div class="mini-challenge">
+    <p><strong style="color:var(--aqua);">⚡ QUICK FIRE 1 — Spot the Bug!</strong><br><br>
+    This class definition is broken. What's wrong?</p>
+    <div class="code-block" style="border-left-color:var(--coral);">
+      class seaCreature<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;pass
+    </div>
+    <button class="hint-btn" onclick="toggleHint('hm1')" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(163,230,53,.3);color:var(--muted);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-top:12px;font-family:'Nunito',sans-serif;">💡 Hint</button>
+    <div class="hint-content" id="hm1" style="display:none;margin-top:12px;background:rgba(163,230,53,.05);border:1px solid rgba(163,230,53,.2);border-radius:10px;padding:12px 16px;font-size:14px;color:#d4f08a;line-height:1.7;">🔑 Two issues: 1) Missing colon <code>:</code> at the end of the class line. 2) Class names should be CapitalCase: <code>SeaCreature</code> not <code>seaCreature</code>!</div>
+  </div>
+
+  <!-- MISSION 1 (FILL THE BLANK) -->
+  <div class="mission">
+    <p><strong style="color:var(--lime);">⚡ MISSION 1 — Complete the Blueprint!</strong><br><br>
+    Fill in the blanks to create a basic Mermaid class and an object from it:</p>
+    <div class="code-block" style="font-size:14px;">
+      <span id="m1-blank-0">____</span> Mermaid:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;pass<br><br>
+      ariel = <span id="m1-blank-1">____</span><span class="op">()</span>
+    </div>
+    <div class="action-row" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkMission('m1')">✅ Check Answer</button>
+    </div>
+    <div class="quiz-feedback" id="m1-feedback"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-teal" onclick="goToSection(2)">✨ Next: Attributes →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════ SECTION 2: ATTRIBUTES & __init__ ═══════════════ -->
+<div class="section" id="sec-2">
+
+  <div class="level-badge b2">🐚 Stage 2 — Every Creature is Different</div>
+  <div class="section-title">Attributes &amp; __init__ — Giving Creatures Details</div>
+  <div class="section-subtitle">Not all fish are the same! Attributes are the DETAILS that make each object unique — name, color, speed. The __init__ method sets these up the moment an object is created.</div>
+
+  <div class="attention">
+    👀 <strong>STOP AND READ:</strong> <code>__init__</code> runs AUTOMATICALLY every time you create a new object. It's where you set up the object's starting attributes. <code>self</code> means "this specific object" — it's how the object refers to itself!
+  </div>
+
+  <div class="card">
+    <h2>🐚 The __init__ Method</h2>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">Mermaid</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, name, tail_color):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.name = name<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.tail_color = tail_color<br><br>
+      <span class="cm"># Create TWO different mermaids from the SAME class:</span><br>
+      <span class="var">ariel</span> = <span class="cls">Mermaid</span>(<span class="str">"Ariel"</span>, <span class="str">"Teal"</span>)<br>
+      <span class="var">marina</span> = <span class="cls">Mermaid</span>(<span class="str">"Marina"</span>, <span class="str">"Coral"</span>)<br><br>
+      <span class="fn">print</span>(<span class="var">ariel</span>.name)         <span class="cm"># → Ariel</span><br>
+      <span class="fn">print</span>(<span class="var">marina</span>.tail_color)  <span class="cm"># → Coral</span>
+    </div>
+    <div class="callout info">💡 <code>__init__</code> always has double underscores on both sides. <code>self</code> is ALWAYS the first parameter. Every other parameter becomes an attribute using <code>self.attribute = value</code>!</div>
+  </div>
+
+  <div class="anatomy">
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--teal);">__init__</div><div class="anatomy-desc">Runs automatically when an object is created — sets up starting attributes</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--coral2);">self</div><div class="anatomy-desc">Refers to "this specific object" — always the first parameter</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--seafoam);">self.name</div><div class="anatomy-desc">An attribute — a piece of data stored ON this object</div></div>
+    <div class="anatomy-row"><div class="anatomy-tag" style="color:var(--gold);">Mermaid("Ariel","Teal")</div><div class="anatomy-desc">Creating an object — the arguments get passed into __init__</div></div>
+  </div>
+
+  <!-- LIVE BUILDER -->
+  <div class="card">
+    <h2>🔮 Live Mermaid Creator!</h2>
+    <p>Fill in details below — watch the object get created with those attributes:</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div>
+        <div class="code-label">Name</div>
+        <input class="sim-input" id="mc-name" type="text" value="Coral" oninput="updateMermaidCreator()">
+      </div>
+      <div>
+        <div class="code-label">Tail Color</div>
+        <input class="sim-input" id="mc-color" type="text" value="Teal" oninput="updateMermaidCreator()">
+      </div>
+    </div>
+    <div class="sim-output" id="mermaid-output" style="margin-top:14px;"></div>
+  </div>
+
+  <!-- QUIZ 3 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 3 — What does <code>self</code> refer to inside a class?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q3',this,false)">A) The class name</button>
+      <button class="quiz-option" onclick="checkQuiz('q3',this,true)">B) This specific object</button>
+      <button class="quiz-option" onclick="checkQuiz('q3',this,false)">C) A random fish</button>
+      <button class="quiz-option" onclick="checkQuiz('q3',this,false)">D) The __init__ method itself</button>
+    </div>
+    <div class="quiz-feedback" id="q3-feedback"></div>
+  </div>
+
+  <!-- QUIZ 4 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 4 — When does <code>__init__</code> run?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q4',this,false)">A) Only when you call it manually</button>
+      <button class="quiz-option" onclick="checkQuiz('q4',this,true)">B) Automatically, every time a new object is created</button>
+      <button class="quiz-option" onclick="checkQuiz('q4',this,false)">C) Once per program, no matter how many objects</button>
+      <button class="quiz-option" onclick="checkQuiz('q4',this,false)">D) Never — it's optional decoration</button>
+    </div>
+    <div class="quiz-feedback" id="q4-feedback"></div>
+  </div>
+
+  <!-- MINI CHALLENGE 2 -->
+  <div class="mini-challenge">
+    <p><strong style="color:var(--aqua);">⚡ QUICK FIRE 2 — Trace the Output!</strong><br><br>
+    What does this print?</p>
+    <div class="code-block" style="border-left-color:var(--aqua);">
+      <span class="kw">class</span> <span class="cls">Fish</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, species):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.species = species<br><br>
+      <span class="var">nemo</span> = <span class="cls">Fish</span>(<span class="str">"Clownfish"</span>)<br>
+      <span class="fn">print</span>(<span class="var">nemo</span>.species)
+    </div>
+    <button class="hint-btn" onclick="toggleHint('hm2')" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(163,230,53,.3);color:var(--muted);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-top:12px;font-family:'Nunito',sans-serif;">💡 Hint</button>
+    <div class="hint-content" id="hm2" style="display:none;margin-top:12px;background:rgba(163,230,53,.05);border:1px solid rgba(163,230,53,.2);border-radius:10px;padding:12px 16px;font-size:14px;color:#d4f08a;line-height:1.7;">🔑 "Clownfish" gets passed in and saved to self.species. nemo.species reads that attribute back out. Output: <strong>Clownfish</strong></div>
+  </div>
+
+  <!-- MISSION 2 (FILL THE BLANK) -->
+  <div class="mission">
+    <p><strong style="color:var(--lime);">⚡ MISSION 2 — Complete the Init Method!</strong><br><br>
+    Fill in the blanks to give the Dolphin class a name and speed attribute:</p>
+    <div class="code-block" style="font-size:14px;">
+      class Dolphin:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def <span id="m2-blank-0">____</span>(self, name, speed):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="m2-blank-1">____</span>.name = name<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.speed = <span id="m2-blank-2">____</span><br><br>
+      flipper = Dolphin(<span class="str">"Flipper"</span>, <span class="num">35</span>)<br>
+      print(flipper.<span id="m2-blank-3">____</span>)
+    </div>
+    <div class="action-row" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkMission('m2')">✅ Check Answer</button>
+    </div>
+    <div class="quiz-feedback" id="m2-feedback"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="goToSection(1)">← Back</button>
+    <button class="btn btn-lime" onclick="goToSection(3)">🧠 BRAIN BREAK TIME! →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════ SECTION 3: BRAIN BREAK ═══════════════ -->
+<div class="section" id="sec-3">
+
+  <div class="brain-break-wrap">
+    <div class="bb-title">🧠 TIME TO RECHARGE!</div>
+    <div class="bb-sub">You just crushed Classes and Attributes! Take a breather — play <strong>Pearl Dive!</strong> Click pearls matching the target color before they sink. Wrong color = lose a dive! 🦪</div>
+
+    <div class="bb-stats">
+      <div class="bb-stat"><div class="bb-stat-val" id="bb-score">0</div><div class="bb-stat-label">Score</div></div>
+      <div class="bb-stat"><div class="bb-stat-val" id="bb-catches">3</div><div class="bb-stat-label">Dives Left</div></div>
+      <div class="bb-stat"><div class="bb-stat-val" id="bb-best">—</div><div class="bb-stat-label">Best Score</div></div>
+    </div>
+
+    <div id="bb-target-wrap" style="margin:14px 0;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;color:var(--seafoam);">
+      Target pearl: <span id="bb-target-label" style="color:var(--gold);">—</span>
+    </div>
+
+    <div class="catch-game" id="catch-game">
+      <div class="catch-floor"></div>
+      <div class="catch-overlay" id="catch-overlay">
+        <button class="btn btn-teal" onclick="startCatchGame()">▶️ START DIVE</button>
+      </div>
+    </div>
+
+    <div id="bb-message">Click START to begin! 🌊</div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+      <button class="btn btn-lime" onclick="startCatchGame()">🔄 Restart Dive</button>
+      <button class="btn btn-teal" onclick="goToSection(4)">Continue Test →</button>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="goToSection(2)">← Back to Attributes</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════ SECTION 4: METHODS ═══════════════ -->
+<div class="section" id="sec-4">
+
+  <div class="level-badge b3">🐬 Stage 3 — What Can Creatures DO?</div>
+  <div class="section-title">Methods — Giving Creatures Actions</div>
+  <div class="section-subtitle">Attributes are WHAT a creature IS (its data). Methods are WHAT a creature can DO (its actions/behaviors) — like swim, glow, or sing!</div>
+
+  <div class="attention">
+    🎯 <strong>Before you scroll:</strong> A method is just a function defined INSIDE a class. It ALWAYS takes <code>self</code> as its first parameter so it can access the object's own attributes!
+  </div>
+
+  <div class="card">
+    <h2>🐬 Adding Methods</h2>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">Dolphin</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, name):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.name = name<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">swim</span>(<span class="self">self</span>):  <span class="cm"># a method!</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">f"{self.name} is swimming! 🐬"</span>)<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">click_sound</span>(<span class="self">self</span>):  <span class="cm"># another method!</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">f"{self.name} says: click click! 🔊"</span>)<br><br>
+      <span class="var">flipper</span> = <span class="cls">Dolphin</span>(<span class="str">"Flipper"</span>)<br>
+      <span class="var">flipper</span>.<span class="fn2">swim</span>()         <span class="cm"># → Flipper is swimming! 🐬</span><br>
+      <span class="var">flipper</span>.<span class="fn2">click_sound</span>()  <span class="cm"># → Flipper says: click click! 🔊</span>
+    </div>
+    <div class="callout info">💡 To CALL a method, use dot notation: <code>object.method()</code>. Notice you DON'T pass <code>self</code> yourself — Python does that automatically!</div>
+  </div>
+
+  <div class="card">
+    <h2>🪸 Methods Using Attributes</h2>
+    <p>The real power: methods can READ and even CHANGE an object's attributes!</p>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">Fish</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, name, energy):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.name = name<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.energy = energy<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">rest</span>(<span class="self">self</span>):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.energy <span class="op">+=</span> <span class="num">10</span>  <span class="cm"># CHANGES the attribute!</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">f"{self.name} rested. Energy: {self.energy}"</span>)<br><br>
+      <span class="var">nemo</span> = <span class="cls">Fish</span>(<span class="str">"Nemo"</span>, <span class="num">50</span>)<br>
+      <span class="var">nemo</span>.<span class="fn2">rest</span>()  <span class="cm"># → Nemo rested. Energy: 60</span>
+    </div>
+  </div>
+
+  <!-- LIVE METHOD DEMO -->
+  <div class="card">
+    <h2>🔊 Live Dolphin Method Caller!</h2>
+    <p>Click a method to call it on this dolphin object:</p>
+    <div class="code-block" style="font-size:13px;margin-bottom:10px;">
+      <span class="var">flipper</span> = <span class="cls">Dolphin</span>(<span class="str">"Flipper"</span>, <span class="num">50</span>)
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-teal" onclick="callMethod('swim')">flipper.swim()</button>
+      <button class="btn btn-teal" onclick="callMethod('click_sound')">flipper.click_sound()</button>
+      <button class="btn btn-teal" onclick="callMethod('rest')">flipper.rest()</button>
+    </div>
+    <div class="sim-output" id="method-output" style="margin-top:12px;">Click a method above to call it!</div>
+  </div>
+
+  <!-- QUIZ 5 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 5 — What is a method?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q5',this,false)">A) A piece of data stored on an object</button>
+      <button class="quiz-option" onclick="checkQuiz('q5',this,true)">B) A function defined inside a class</button>
+      <button class="quiz-option" onclick="checkQuiz('q5',this,false)">C) Another name for __init__</button>
+      <button class="quiz-option" onclick="checkQuiz('q5',this,false)">D) A type of class</button>
+    </div>
+    <div class="quiz-feedback" id="q5-feedback"></div>
+  </div>
+
+  <!-- QUIZ 6 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 6 — How do you CALL the <code>swim</code> method on an object called <code>nemo</code>?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q6',this,false)">A) swim(nemo)</button>
+      <button class="quiz-option" onclick="checkQuiz('q6',this,true)">B) nemo.swim()</button>
+      <button class="quiz-option" onclick="checkQuiz('q6',this,false)">C) nemo[swim]</button>
+      <button class="quiz-option" onclick="checkQuiz('q6',this,false)">D) nemo.swim</button>
+    </div>
+    <div class="quiz-feedback" id="q6-feedback"></div>
+  </div>
+
+  <!-- MISSION 3 (FILL THE BLANK) -->
+  <div class="mission">
+    <p><strong style="color:var(--lime);">⚡ MISSION 3 — Complete the Method!</strong><br><br>
+    Fill in the blanks to add a <code>glow</code> method to the Jellyfish class:</p>
+    <div class="code-block" style="font-size:14px;">
+      class Jellyfish:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, name):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.name = name<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def <span id="m3-blank-0">____</span>(<span id="m3-blank-1">____</span>):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print(f<span class="str">"{</span><span id="m3-blank-2">____</span><span class="str">.name} is glowing! ✨"</span>)<br><br>
+      luna = Jellyfish(<span class="str">"Luna"</span>)<br>
+      luna.<span id="m3-blank-3">____</span>()
+    </div>
+    <div class="action-row" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkMission('m3')">✅ Check Answer</button>
+    </div>
+    <div class="quiz-feedback" id="m3-feedback"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="goToSection(3)">← Back</button>
+    <button class="btn btn-teal" onclick="goToSection(5)">⚡ Next: return →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════ SECTION 5: RETURN ═══════════════ -->
+<div class="section" id="sec-5">
+
+  <div class="level-badge b4">🐠 Stage 4 — Bringing Back Treasure</div>
+  <div class="section-title">return — Getting Answers Back from Methods</div>
+  <div class="section-subtitle">Some methods don't just DO something — they CALCULATE something and bring it back, like a diver returning with treasure!</div>
+
+  <div class="attention">
+    👀 <strong>ALMOST THERE!</strong> <code>print()</code> inside a method just SHOWS something. <code>return</code> sends a VALUE back so you can SAVE it or USE it. Same rule as regular functions — methods are just functions that live inside a class!
+  </div>
+
+  <div class="card">
+    <h2>🐠 print vs return in Methods</h2>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">Fish</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, name, age_months):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.name = name<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.age_months = age_months<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">age_in_years</span>(<span class="self">self</span>):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ret">return</span> <span class="self">self</span>.age_months <span class="op">/</span> <span class="num">12</span>  <span class="cm"># sends the value BACK</span><br><br>
+      <span class="var">nemo</span> = <span class="cls">Fish</span>(<span class="str">"Nemo"</span>, <span class="num">18</span>)<br>
+      <span class="var">years</span> = <span class="var">nemo</span>.<span class="fn2">age_in_years</span>()  <span class="cm"># SAVE the returned value</span><br>
+      <span class="fn">print</span>(<span class="str">f"{nemo.name} is {years} years old"</span>)<br>
+      <span class="cm"># Nemo is 1.5 years old</span>
+    </div>
+    <div class="callout warn">⭐ Without <code>return</code>, calling <code>nemo.age_in_years()</code> would give you <code>None</code> — you couldn't save or use the result!</div>
+  </div>
+
+  <!-- LIVE RETURN DEMO -->
+  <div class="card">
+    <h2>🐠 Live Fish Age Calculator!</h2>
+    <p>Set the fish's age in months — see the <code>return</code>ed value calculated:</p>
+    <input class="sim-input" id="age-input" type="number" value="18" min="1" max="240" oninput="runAgeCalc()">
+    <div class="sim-output" id="age-output" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- QUIZ 7 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 7 — What does <code>return</code> do inside a method?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q7',this,false)">A) Just displays text on screen</button>
+      <button class="quiz-option" onclick="checkQuiz('q7',this,true)">B) Sends a value back so it can be saved or used</button>
+      <button class="quiz-option" onclick="checkQuiz('q7',this,false)">C) Deletes the object</button>
+      <button class="quiz-option" onclick="checkQuiz('q7',this,false)">D) Restarts the __init__ method</button>
+    </div>
+    <div class="quiz-feedback" id="q7-feedback"></div>
+  </div>
+
+  <!-- QUIZ 8 -->
+  <div class="quiz-box">
+    <div class="quiz-question">🧜‍♀️ QUIZ 8 — What does <code>x</code> equal?<br>
+    <code>class Shell:<br>&nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, pearls):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.pearls = pearls<br>&nbsp;&nbsp;&nbsp;&nbsp;def double_pearls(self):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return self.pearls * 2<br>s = Shell(5)<br>x = s.double_pearls()</code></div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkQuiz('q8',this,false)">A) None</button>
+      <button class="quiz-option" onclick="checkQuiz('q8',this,false)">B) 5</button>
+      <button class="quiz-option" onclick="checkQuiz('q8',this,true)">C) 10</button>
+      <button class="quiz-option" onclick="checkQuiz('q8',this,false)">D) "self.pearls * 2"</button>
+    </div>
+    <div class="quiz-feedback" id="q8-feedback"></div>
+  </div>
+
+  <!-- MINI CHALLENGE 3 -->
+  <div class="mini-challenge">
+    <p><strong style="color:var(--aqua);">⚡ QUICK FIRE 3 — Fix the Method!</strong><br><br>
+    This method should return the total but it's broken. Why doesn't <code>total</code> get a real value?</p>
+    <div class="code-block" style="border-left-color:var(--coral);">
+      <span class="kw">class</span> <span class="cls">TreasureChest</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, coins):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.coins = coins<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">count_treasure</span>(<span class="self">self</span>):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="self">self</span>.coins)  <span class="cm"># just prints, doesn't return!</span><br><br>
+      <span class="var">chest</span> = <span class="cls">TreasureChest</span>(<span class="num">100</span>)<br>
+      <span class="var">total</span> = <span class="var">chest</span>.<span class="fn2">count_treasure</span>()
+    </div>
+    <button class="hint-btn" onclick="toggleHint('hm3')" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid rgba(163,230,53,.3);color:var(--muted);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:800;cursor:pointer;margin-top:12px;font-family:'Nunito',sans-serif;">💡 Hint</button>
+    <div class="hint-content" id="hm3" style="display:none;margin-top:12px;background:rgba(163,230,53,.05);border:1px solid rgba(163,230,53,.2);border-radius:10px;padding:12px 16px;font-size:14px;color:#d4f08a;line-height:1.7;">🔑 The method uses print(), not return! print() only displays — it doesn't send a value back. total ends up as None. Fix: change print(self.coins) to return self.coins!</div>
+  </div>
+
+  <!-- MISSION 4 (FILL THE BLANK) -->
+  <div class="mission">
+    <p><strong style="color:var(--lime);">⚡ MISSION 4 — Complete the Return Method!</strong><br><br>
+    Fill in the blanks so this Octopus class returns its total number of legs times 2 (for double-checking the count!):</p>
+    <div class="code-block" style="font-size:14px;">
+      class Octopus:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, legs):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.legs = legs<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def double_check(self):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="m4-blank-0">____</span> self.legs <span id="m4-blank-1">____</span> 2<br><br>
+      otto = Octopus(<span class="num">8</span>)<br>
+      result = otto.<span id="m4-blank-2">____</span>()<br>
+      print(result)  <span class="cm"># should print 16</span>
+    </div>
+    <div class="action-row" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-teal" onclick="checkMission('m4')">✅ Check Answer</button>
+    </div>
+    <div class="quiz-feedback" id="m4-feedback"></div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="goToSection(4)">← Back</button>
+    <button class="btn btn-gold" onclick="goToSection(6)">🏆 FINAL TEST →</button>
+  </div>
+</div>
+
+
+<!-- ═══════════════ SECTION 6: FINAL TEST ═══════════════ -->
+<div class="section" id="sec-6">
+
+  <div class="level-badge b5">🏆 Final Test — Stage 5</div>
+
+  <div class="boss-wrap">
+    <div style="font-size:52px;margin-bottom:12px;" class="float-anim">🧜‍♀️🐬</div>
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:900;letter-spacing:3px;color:var(--gold);margin-bottom:10px;">THE DEEP SEA FINAL TEST</div>
+    <p style="font-size:14px;color:var(--muted);line-height:1.7;">The Ocean Council is testing your knowledge of classes! Answer all 5 challenges to earn your <span style="color:var(--gold)">🏆 Master of the Deep Badge</span>!</p>
+  </div>
+
+  <!-- CHEAT SHEET -->
+  <div class="card">
+    <h2>⚡ Quick Recap</h2>
+    <div class="code-block">
+      <span class="kw">class</span> <span class="cls">Fish</span>:  <span class="cm"># 1. CLASS — the blueprint</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">__init__</span>(<span class="self">self</span>, name):  <span class="cm"># 2. __init__ — runs on creation</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="self">self</span>.name = name  <span class="cm"># 3. ATTRIBUTE — the data</span><br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">def</span> <span class="fn2">greet</span>(<span class="self">self</span>):  <span class="cm"># 4. METHOD — the action</span><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ret">return</span> <span class="str">f"Hi, I'm {self.name}!"</span>  <span class="cm"># 5. RETURN — sends value back</span><br><br>
+      <span class="var">nemo</span> = <span class="cls">Fish</span>(<span class="str">"Nemo"</span>)  <span class="cm"># create the object</span><br>
+      <span class="fn">print</span>(<span class="var">nemo</span>.<span class="fn2">greet</span>())  <span class="cm"># call the method</span>
+    </div>
+  </div>
+
+  <!-- TEST Q1 -->
+  <div class="quiz-box" style="border-color:rgba(251,191,36,0.35);">
+    <div class="quiz-question">🏆 TEST 1 — What does this print?<br>
+    <code>class Crab:<br>&nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, name):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.name = name<br>sebastian = Crab("Sebastian")<br>print(sebastian.name)</code></div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkBoss('b1',this,true)">A) Sebastian</button>
+      <button class="quiz-option" onclick="checkBoss('b1',this,false)">B) name</button>
+      <button class="quiz-option" onclick="checkBoss('b1',this,false)">C) Crab</button>
+      <button class="quiz-option" onclick="checkBoss('b1',this,false)">D) Error</button>
+    </div>
+    <div class="quiz-feedback" id="b1-feedback"></div>
+  </div>
+
+  <!-- TEST Q2 -->
+  <div class="quiz-box" style="border-color:rgba(251,191,36,0.35);">
+    <div class="quiz-question">🏆 TEST 2 — Which is a METHOD, and which is an ATTRIBUTE?<br>
+    <code>class Whale:<br>&nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, size):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.size = size<br>&nbsp;&nbsp;&nbsp;&nbsp;def sing(self):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;print("🎵")</code></div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkBoss('b2',this,true)">A) size = attribute, sing = method</button>
+      <button class="quiz-option" onclick="checkBoss('b2',this,false)">B) size = method, sing = attribute</button>
+      <button class="quiz-option" onclick="checkBoss('b2',this,false)">C) Both are attributes</button>
+      <button class="quiz-option" onclick="checkBoss('b2',this,false)">D) Both are methods</button>
+    </div>
+    <div class="quiz-feedback" id="b2-feedback"></div>
+  </div>
+
+  <!-- TEST Q3 -->
+  <div class="quiz-box" style="border-color:rgba(251,191,36,0.35);">
+    <div class="quiz-question">🏆 TEST 3 — What is wrong with this code?<br>
+    <code>class Turtle:<br>&nbsp;&nbsp;&nbsp;&nbsp;def __init__(name):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.name = name</code></div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkBoss('b3',this,true)">A) __init__ is missing the self parameter</button>
+      <button class="quiz-option" onclick="checkBoss('b3',this,false)">B) class names can't be Turtle</button>
+      <button class="quiz-option" onclick="checkBoss('b3',this,false)">C) __init__ needs a return statement</button>
+      <button class="quiz-option" onclick="checkBoss('b3',this,false)">D) Nothing — this is correct</button>
+    </div>
+    <div class="quiz-feedback" id="b3-feedback"></div>
+  </div>
+
+  <!-- TEST Q4 -->
+  <div class="quiz-box" style="border-color:rgba(251,191,36,0.35);">
+    <div class="quiz-question">🏆 TEST 4 — What does <code>y</code> equal?<br>
+    <code>class Coral:<br>&nbsp;&nbsp;&nbsp;&nbsp;def __init__(self, height):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.height = height<br>&nbsp;&nbsp;&nbsp;&nbsp;def grow(self):<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;return self.height + 5<br>c = Coral(10)<br>y = c.grow()</code></div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkBoss('b4',this,false)">A) 10</button>
+      <button class="quiz-option" onclick="checkBoss('b4',this,true)">B) 15</button>
+      <button class="quiz-option" onclick="checkBoss('b4',this,false)">C) None</button>
+      <button class="quiz-option" onclick="checkBoss('b4',this,false)">D) "self.height + 5"</button>
+    </div>
+    <div class="quiz-feedback" id="b4-feedback"></div>
+  </div>
+
+  <!-- TEST Q5 -->
+  <div class="quiz-box" style="border-color:rgba(251,191,36,0.35);">
+    <div class="quiz-question">🏆 TEST 5 — Why use classes instead of separate variables for every fish?</div>
+    <div class="quiz-options">
+      <button class="quiz-option" onclick="checkBoss('b5',this,true)">A) Classes group related data and behavior into reusable, organized blueprints</button>
+      <button class="quiz-option" onclick="checkBoss('b5',this,false)">B) Classes make code run faster automatically</button>
+      <button class="quiz-option" onclick="checkBoss('b5',this,false)">C) You can only create one object total</button>
+      <button class="quiz-option" onclick="checkBoss('b5',this,false)">D) Classes remove the need for functions</button>
+    </div>
+    <div class="quiz-feedback" id="b5-feedback"></div>
+  </div>
+
+  <!-- FINAL MISSION (FILL THE BLANK - BIG ONE) -->
+  <div class="mission" style="border-color:rgba(251,191,36,.5);">
+    <p><strong style="color:var(--gold);">🏆 FINAL MISSION — Complete the Sea Turtle Class!</strong><br><br>
+    Fill in ALL the blanks to build a complete SeaTurtle class with an attribute, a method, and a return statement:</p>
+    <div class="code-block" style="font-size:14px;">
+      <span id="mf-blank-0">____</span> SeaTurtle:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def __init__(<span id="mf-blank-1">____</span>, name, age):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.name = name<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="mf-blank-2">____</span>.age = age<br><br>
+      &nbsp;&nbsp;&nbsp;&nbsp;def birthday(self):<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.age <span id="mf-blank-3">____</span> 1<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span id="mf-blank-4">____</span> self.age<br><br>
+      crush = <span id="mf-blank-5">____</span>(<span class="str">"Crush"</span>, <span class="num">150</span>)<br>
+      new_age = crush.<span id="mf-blank-6">____</span>()<br>
+      print(new_age)  <span class="cm"># should print 151</span>
+    </div>
+    <div class="action-row" style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-gold" onclick="checkMission('mf')">✅ Check Final Mission</button>
+    </div>
+    <div class="quiz-feedback" id="mf-feedback"></div>
+  </div>
+
+  <!-- VICTORY -->
+  <div class="congrats-banner" id="victory-banner">
+    <div style="font-size:56px;margin-bottom:12px;" class="float-anim">🏆</div>
+    <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:900;letter-spacing:3px;color:var(--gold);">MASTER OF THE DEEP BADGE EARNED!</div>
+    <div style="margin-top:12px;font-size:15px;color:var(--muted);line-height:1.7;">You mastered classes, __init__, attributes, methods, and return! The whole ocean bows to your Python skills! 🧜‍♀️🌊</div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn btn-ghost" onclick="goToSection(5)">← Back</button>
+  </div>
+</div>
+
+<!-- SCORE CARD -->
+<div class="score-card">
+  <div style="font-family:'Syne',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);margin-bottom:10px;">YOUR SCORE</div>
+  <div style="font-family:'DM Mono',monospace;font-size:50px;color:var(--gold);text-shadow:0 0 24px rgba(251,191,36,.4);" id="final-xp">0</div>
+  <div style="font-size:12px;color:var(--muted);margin-top:4px;">XP Earned</div>
+  <div id="rank-display" style="margin-top:14px;font-family:'Syne',sans-serif;font-size:16px;font-weight:900;letter-spacing:2px;color:var(--teal);"></div>
+</div>
+
+</div><!-- /container -->
+
+<script>
+/* ── STATE ── */
+let xp=0,lives=3,level=1;
+const maxXP=720;
+let bossAnswers={},bossCorrect=0;
+
+/* ── HUD ── */
+function gainXP(n){
+  xp+=n;
+  document.getElementById('xp-display').textContent=xp;
+  document.getElementById('final-xp').textContent=xp;
+  document.getElementById('xp-bar').style.width=Math.min(xp/maxXP*100,100)+'%';
+  showXPPopup('+'+n+' XP ✨');
+  level=Math.max(1,Math.floor(xp/80)+1);
+  document.getElementById('level-display').textContent=level;
+  updateRank();
+}
+function loseLife(){
+  if(lives>0)lives--;
+  const h=['💀','♥','♥♥','♥♥♥'];
+  document.getElementById('lives-display').textContent=h[lives];
+}
+function showXPPopup(txt){
+  const el=document.createElement('div');el.className='xp-popup';el.textContent=txt;
+  document.body.appendChild(el);setTimeout(()=>el.remove(),1300);
+}
+function updateRank(){
+  const ranks=[[0,'🐚 Tide Pool Explorer'],[100,'🐟 Reef Diver'],[250,'🐬 Current Rider'],[400,'🧜‍♀️ Deep Sea Scholar'],[600,'🏆 MASTER OF THE DEEP!']];
+  let r=ranks[0][1];
+  for(const [t,l] of ranks)if(xp>=t)r=l;
+  document.getElementById('rank-display').textContent=r;
+}
+
+/* ── NAV ── */
+function goToSection(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+n).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  updateProgressMap(n);
+  gainXP(10);
+  if(n!==3 && typeof catchActive!=='undefined' && catchActive){ endCatchGame(); }
+}
+function updateProgressMap(cur){
+  for(let i=1;i<=6;i++){
+    const nd=document.getElementById('node-'+i),ln=document.getElementById('line-'+i);
+    if(i<cur){if(nd)nd.className='prog-circle done';if(ln)ln.className='prog-line done';}
+    else if(i===cur){if(nd)nd.className='prog-circle current';}
+    else{if(nd)nd.className='prog-circle';if(ln)ln.className='prog-line';}
+  }
+}
+
+/* ── HINT (used inline for mini-challenges) ── */
+function toggleHint(id){document.getElementById(id).classList.toggle('visible');}
+
+/* ── QUIZ DATA ── */
+const QF={
+  q1:{ok:'✨ YES! class is the keyword that creates a blueprint!',fail:'❌ The keyword is "class" — lowercase, exactly that word!'},
+  q2:{ok:'🌟 Exactly! Class = blueprint. Object = a real thing built from it. You can make MANY objects from one class!',fail:'❌ A class is the BLUEPRINT (template). An object is one actual THING built from that blueprint — you can make many!'},
+  q3:{ok:'⚡ Correct! self always refers to the specific object the method is being called on!',fail:'❌ self means "this particular object" — it lets the object access and modify its own data!'},
+  q4:{ok:'💙 Exactly! __init__ fires automatically the instant a new object is created with ClassName()!',fail:'❌ __init__ runs AUTOMATICALLY every single time you create a new object — you never call it directly!'},
+  q5:{ok:'🎯 YES! A method is just a function that lives inside a class!',fail:'❌ A method = a function defined INSIDE a class. Attributes are data; methods are actions!'},
+  q6:{ok:'🐬 Perfect! Dot notation: object.method() — exactly like accessing an attribute but with parentheses!',fail:'❌ Call methods with dot notation: nemo.swim() — object name, dot, method name, parentheses!'},
+  q7:{ok:'🌟 Right! return sends the calculated value back so you can save it in a variable or use it!',fail:'❌ return sends a value BACK from the method — without it, you just get None!'},
+  q8:{ok:'💎 Exactly! double_pearls() returns self.pearls * 2 = 5*2 = 10. x = 10!',fail:'❌ Trace it: s.pearls = 5. double_pearls() returns 5*2=10. So x = 10!'}
+};
+const BF={
+  b1:{ok:'⚡ "Sebastian" gets stored in self.name during __init__, then we read it back!',fail:'❌ "Sebastian" is passed in, saved as self.name in __init__, and sebastian.name reads it back out!'},
+  b2:{ok:'💙 size is data (attribute), sing is an action (method) — that\'s the core distinction!',fail:'❌ self.size = size makes "size" an ATTRIBUTE (data). def sing(self) makes "sing" a METHOD (action)!'},
+  b3:{ok:'🌟 __init__ is MISSING self as its first parameter — every method needs self first!',fail:'❌ __init__(name): is missing self! It should be __init__(self, name): — self is ALWAYS first!'},
+  b4:{ok:'🏆 c.height=10, grow() returns 10+5=15. y=15!',fail:'❌ Trace it: c.height starts at 10. grow() returns self.height + 5 = 10+5 = 15. So y=15!'},
+  b5:{ok:'🎯 EXACTLY! Classes bundle related data (attributes) and behavior (methods) into one reusable, organized template!',fail:'❌ The real power of classes: they group related DATA and BEHAVIOR together into one clean, reusable blueprint!'}
+};
+
+function checkQuiz(id,btn,correct){
+  btn.parentElement.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  const fb=document.getElementById(id+'-feedback');fb.classList.add('show');
+  if(correct){btn.classList.add('correct');fb.classList.add('ok');fb.innerHTML=QF[id].ok+' <span class="xp-burst">+20 XP</span>';gainXP(20);}
+  else{btn.classList.add('wrong');fb.classList.add('fail');fb.textContent=QF[id].fail;loseLife();}
+}
+function checkBoss(id,btn,correct){
+  btn.parentElement.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  const fb=document.getElementById(id+'-feedback');fb.classList.add('show');
+  if(correct&&!bossAnswers[id]){
+    btn.classList.add('correct');fb.classList.add('ok');fb.innerHTML=BF[id].ok+' <span class="xp-burst">+40 XP</span>';
+    gainXP(40);bossAnswers[id]=true;bossCorrect++;
+    if(bossCorrect>=4)setTimeout(()=>document.getElementById('victory-banner').classList.add('show'),600);
+  }else if(!correct){btn.classList.add('wrong');fb.classList.add('fail');fb.textContent=BF[id].fail;loseLife();}
+}
+
+/* ── FILL-THE-BLANK MISSIONS ── */
+const missionAnswers={
+  m1:['class','Mermaid'],
+  m2:['__init__','self','speed','name'],
+  m3:['glow','self','self','glow'],
+  m4:['return','*','double_check'],
+  mf:['class','self','self','+=','return','SeaTurtle','birthday']
+};
+
+function buildBlankInputs(missionId){
+  const answers=missionAnswers[missionId];
+  answers.forEach((ans,i)=>{
+    const span=document.getElementById(missionId+'-blank-'+i);
+    if(!span) return;
+    const input=document.createElement('input');
+    input.type='text';
+    input.className='blank-input';
+    input.id=missionId+'-input-'+i;
+    input.placeholder='?';
+    input.autocomplete='off';
+    input.spellcheck=false;
+    const w=Math.max(60,ans.length*10+24);
+    input.style.width=w+'px';
+    span.replaceWith(input);
+  });
+}
+
+function checkMission(missionId){
+  const answers=missionAnswers[missionId];
+  let allCorrect=true;
+  answers.forEach((ans,i)=>{
+    const input=document.getElementById(missionId+'-input-'+i);
+    if(!input) return;
+    const val=input.value.trim();
+    const correct=val===ans;
+    input.classList.remove('correct','wrong');
+    input.classList.add(correct?'correct':'wrong');
+    if(!correct) allCorrect=false;
+  });
+  const fb=document.getElementById(missionId+'-feedback');
+  fb.classList.add('show');
+  if(allCorrect){
+    fb.classList.remove('fail');fb.classList.add('ok');
+    const xpAmt=missionId==='mf'?60:30;
+    fb.innerHTML='✅ PERFECT! All blanks correct! <span class="xp-burst">+'+xpAmt+' XP</span>';
+    gainXP(xpAmt);
+  } else {
+    fb.classList.remove('ok');fb.classList.add('fail');
+    fb.textContent='❌ Some blanks need fixing — check the highlighted ones and try again!';
+    loseLife();
+  }
+}
+
+/* ── LIVE MERMAID CREATOR ── */
+function updateMermaidCreator(){
+  const name=document.getElementById('mc-name').value||'Coral';
+  const color=document.getElementById('mc-color').value||'Teal';
+  document.getElementById('mermaid-output').textContent=
+`> class Mermaid:
+>     def __init__(self, name, tail_color):
+>         self.name = name
+>         self.tail_color = tail_color
+>
+> new_mermaid = Mermaid("${name}", "${color}")
+> print(new_mermaid.name)        →  ${name}
+> print(new_mermaid.tail_color)  →  ${color}`;
+}
+
+/* ── LIVE METHOD CALLER ── */
+let flipperEnergy=50;
+function callMethod(method){
+  const out=document.getElementById('method-output');
+  if(method==='swim'){
+    out.textContent='> flipper.swim()\n\nFlipper is swimming! 🐬';
+  } else if(method==='click_sound'){
+    out.textContent='> flipper.click_sound()\n\nFlipper says: click click! 🔊';
+  } else if(method==='rest'){
+    flipperEnergy+=10;
+    out.textContent=`> flipper.rest()\n\nFlipper rested. Energy: ${flipperEnergy}`;
+  }
+}
+
+/* ── LIVE AGE CALC ── */
+function runAgeCalc(){
+  const months=parseInt(document.getElementById('age-input').value)||0;
+  const years=(months/12).toFixed(2);
+  document.getElementById('age-output').textContent=
+`> nemo = Fish("Nemo", ${months})
+> years = nemo.age_in_years()
+>     return self.age_months / 12   →  ${months} / 12 = ${years}
+> print(f"Nemo is {years} years old")
+
+Nemo is ${years} years old`;
+}
+
+/* ── CATCH GAME (Pearl Dive) ── */
+const pearlColors=[
+  {name:'Teal',emoji:'🟢'},
+  {name:'Aqua',emoji:'🔵'},
+  {name:'Coral',emoji:'🟠'},
+  {name:'Gold',emoji:'🟡'}
+];
+let catchScore=0, catchLives=3, catchTarget=null, catchActive=false, catchSpawnTimer=null, catchBest=null;
+let catchFalling=[];
+
+function startCatchGame(){
+  catchScore=0; catchLives=3; catchActive=true; catchFalling=[];
+  document.getElementById('bb-score').textContent=0;
+  document.getElementById('bb-catches').textContent=3;
+  document.getElementById('bb-message').textContent='Click pearls matching the target! 🎯';
+  const overlay=document.getElementById('catch-overlay');
+  if(overlay) overlay.remove();
+  pickNewTarget();
+  if(catchSpawnTimer) clearInterval(catchSpawnTimer);
+  catchSpawnTimer=setInterval(spawnPearl,900);
+}
+
+function pickNewTarget(){
+  catchTarget=pearlColors[Math.floor(Math.random()*pearlColors.length)];
+  const label=document.getElementById('bb-target-label');
+  label.textContent=catchTarget.name+' '+catchTarget.emoji;
+}
+
+function spawnPearl(){
+  if(!catchActive) return;
+  const game=document.getElementById('catch-game');
+  if(!game) return;
+  const gameWidth=game.clientWidth;
+  const pearlColor=pearlColors[Math.floor(Math.random()*pearlColors.length)];
+  const pearl=document.createElement('div');
+  pearl.className='catch-falling';
+  pearl.textContent=pearlColor.emoji;
+  pearl.style.left=Math.random()*(gameWidth-40)+'px';
+  pearl.dataset.color=pearlColor.name;
+  pearl.onclick=()=>catchPearl(pearl,pearlColor);
+  game.appendChild(pearl);
+  catchFalling.push(pearl);
+
+  let pos=-50;
+  const speed=1.6+Math.random()*1.2;
+  const fallInterval=setInterval(()=>{
+    if(!catchActive){clearInterval(fallInterval);pearl.remove();return;}
+    pos+=speed;
+    pearl.style.top=pos+'px';
+    if(pos>300){
+      clearInterval(fallInterval);
+      if(pearl.parentNode) pearl.remove();
+      catchFalling=catchFalling.filter(c=>c!==pearl);
+    }
+  },16);
+  pearl._fallInterval=fallInterval;
+}
+
+function catchPearl(pearl,pearlColor){
+  if(!catchActive) return;
+  clearInterval(pearl._fallInterval);
+  const game=document.getElementById('catch-game');
+  const rect=pearl.getBoundingClientRect();
+  const gameRect=game.getBoundingClientRect();
+  const popX=rect.left-gameRect.left, popY=rect.top-gameRect.top;
+
+  if(pearlColor.name===catchTarget.name){
+    catchScore+=10;
+    document.getElementById('bb-score').textContent=catchScore;
+    showCatchPop(popX,popY,'+10','catch-go');
+    document.getElementById('bb-message').textContent=['✨ Nice dive!','💙 Perfect!','🌟 Yes!'][Math.floor(Math.random()*3)];
+    if(catchScore>0 && catchScore%50===0) pickNewTarget();
+  } else {
+    catchLives--;
+    document.getElementById('bb-catches').textContent=Math.max(0,catchLives);
+    showCatchPop(popX,popY,'Wrong!','catch-bad');
+    document.getElementById('bb-message').textContent='❌ Wrong pearl! Watch the target!';
+    if(catchLives<=0){ endCatchGame(); }
+  }
+  pearl.remove();
+  catchFalling=catchFalling.filter(c=>c!==pearl);
+}
+
+function showCatchPop(x,y,text,cls){
+  const game=document.getElementById('catch-game');
+  const pop=document.createElement('div');
+  pop.className='catch-pop '+cls;
+  pop.textContent=text;
+  pop.style.left=x+'px';
+  pop.style.top=y+'px';
+  game.appendChild(pop);
+  setTimeout(()=>pop.remove(),600);
+}
+
+function endCatchGame(){
+  catchActive=false;
+  if(catchSpawnTimer) clearInterval(catchSpawnTimer);
+  catchFalling.forEach(c=>{clearInterval(c._fallInterval);c.remove();});
+  catchFalling=[];
+  if(catchBest===null||catchScore>catchBest){
+    catchBest=catchScore;
+    document.getElementById('bb-best').textContent=catchBest;
+  }
+  document.getElementById('bb-message').textContent=`🏆 Dive complete! Final score: ${catchScore}`;
+  const game=document.getElementById('catch-game');
+  if(!game) return;
+  const overlay=document.createElement('div');
+  overlay.className='catch-overlay';
+  overlay.id='catch-overlay';
+  overlay.innerHTML=`<div style="text-align:center;">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:900;color:var(--gold);margin-bottom:14px;">Score: ${catchScore}</div>
+    <button class="btn btn-teal" onclick="startCatchGame()">🔄 Dive Again</button>
+  </div>`;
+  game.appendChild(overlay);
+  if(catchScore>=40) gainXP(50);
+  else if(catchScore>0) gainXP(20);
+}
+
+/* ── BUBBLES ── */
+for(let i=0;i<14;i++){
+  const b=document.createElement('div');b.className='bubble';
+  const sz=Math.random()*16+6;
+  b.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-30px;animation-duration:${Math.random()*8+10}s;animation-delay:${Math.random()*10}s;`;
+  document.body.appendChild(b);
+}
+
+/* ── INIT ── */
+['m1','m2','m3','m4','mf'].forEach(buildBlankInputs);
+updateMermaidCreator();
+runAgeCalc();
+updateRank();
+</script>
+</body>
+</html>
